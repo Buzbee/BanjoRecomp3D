@@ -36,6 +36,7 @@ namespace banjo {
             inline const std::string stereo_comfort_target = "stereo_comfort_target";
             inline const std::string stereo_ghost_contrast = "stereo_ghost_contrast";
             inline const std::string stereo_ghost_black_floor = "stereo_ghost_black_floor";
+            inline const std::string stereo_gamma = "stereo_gamma";
         }
     }
 
@@ -108,6 +109,10 @@ namespace banjo {
         Checkerboard,
         Anaglyph,
         LeiaSR,
+        // Appended, so a saved LeiaSR keeps its value.
+        CrossEye,
+        SideBySideFull,
+        RowInterlacedReversed,
         OptionCount
     };
 
@@ -119,7 +124,10 @@ namespace banjo {
         {banjo::StereoMode::ColumnInterlaced, "ColumnInterlaced"},
         {banjo::StereoMode::Checkerboard, "Checkerboard"},
         {banjo::StereoMode::Anaglyph, "Anaglyph"},
-        {banjo::StereoMode::LeiaSR, "LeiaSR"}
+        {banjo::StereoMode::LeiaSR, "LeiaSR"},
+        {banjo::StereoMode::CrossEye, "CrossEye"},
+        {banjo::StereoMode::SideBySideFull, "SideBySideFull"},
+        {banjo::StereoMode::RowInterlacedReversed, "RowInterlacedReversed"}
     });
 
     StereoMode get_stereo_mode();
@@ -145,6 +153,12 @@ namespace banjo {
     // with 0 = off. Both are exact no-ops at their defaults.
     uint32_t get_stereo_ghost_contrast();
     uint32_t get_stereo_ghost_black_floor();
+    // The brightness lift for the light 3D glasses take away, times 100: 100..200, 100 = off.
+    uint32_t get_stereo_gamma();
+
+    // The stereo hotkeys: Ctrl or Alt with Left/Right (separation), Up/Down (convergence) and Page Up/Page Down
+    // (HUD depth); Alt takes steps five times as big. Call once a frame.
+    void poll_stereo_hotkeys();
 
     void open_quit_game_prompt();
 };

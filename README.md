@@ -24,6 +24,7 @@ Join the [N64: Recompiled Community Discord](https://discord.gg/AWZThJ4dPf) to d
   * [Low Input Lag](#low-input-lag)
   * [Instant Load Times](#instant-load-times)
   * [Linux and Steam Deck Support](#linux-and-steam-deck-support)
+  * [Stereoscopic 3D](#stereoscopic-3d)
 * [Planned Features](#planned-features)
 * [FAQ](#faq)
 * [Known Issues](#known-issues)
@@ -88,6 +89,15 @@ Saving and loading files, going from place to place, and pausing all happen in t
 A Linux binary as well as a Flatpak is available for playing on most up-to-date distros, including on the Steam Deck.
 
 To play on Steam Deck, extract the Linux build onto your deck. Then, in desktop mode, right click the BanjoRecompiled executable file and select "Add to Steam". From there, you can return to Gaming mode and configure the controls as needed.
+
+#### Stereoscopic 3D
+**Settings → Graphics → Stereoscopic 3D** renders the world from two viewpoints for 3D displays. The modes are side by side (SbS), side by side full (SbS (Full)), top and bottom (TaB), row interlaced (RowInt), row interlaced reversed (RowInt Rev.), column interlaced, checkerboard, red/cyan anaglyph, cross-eye (side by side with the eyes swapped, for free viewing) and Leia SR. SbS (Full) gives each eye a whole half of the window at its own shape instead of squeezing it, for a 32:9 window (3840x1080) or full-SbS AR glasses and VR viewers; menus are laid out at half the window's width in each half. Stereo Separation, Stereo Convergence, HUD Depth, Auto Convergence with its Comfort Target, two Ghost Reduction controls and 3D Gamma (a brightness lift for the light that 3D glasses take away) appear once a mode is selected.
+
+While a mode is on, **Ctrl** with Left/Right changes Stereo Separation, with Up/Down the Stereo Convergence and with Page Up/Page Down the HUD Depth. **Alt** instead of Ctrl takes steps five times as big. The settings show the new values.
+
+The launcher's artwork has depth: the clouds sit behind the screen, Banjo and Kazooie in front of it and the logo in front of them. Each layer shifts sideways in each eye by its depth, scaled by Stereo Separation, and a flat picture is shown with stereo off. The renderer draws the menus a second time, for the right eye, only while a layer has depth.
+
+The extra modes, 3D Gamma and the menu depth are patches over the pinned RT64 and RecompFrontend, which the build applies on its own (see [stereo-patches](stereo-patches/README.md)).
 
 ## Planned Features
 * Ray Tracing via RT64

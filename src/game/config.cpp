@@ -9,6 +9,7 @@
 #include "librecomp/files.hpp"
 #include "librecomp/config.hpp"
 #include "util/file.h"
+#include <SDL.h>
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -173,6 +174,9 @@ static RT64::UserConfiguration::StereoMode banjo_to_rt64_stereo(banjo::StereoMod
         case banjo::StereoMode::Checkerboard:      return RT64::UserConfiguration::StereoMode::Checkerboard;
         case banjo::StereoMode::Anaglyph:          return RT64::UserConfiguration::StereoMode::Anaglyph;
         case banjo::StereoMode::LeiaSR:            return RT64::UserConfiguration::StereoMode::LeiaSR;
+        case banjo::StereoMode::CrossEye:          return RT64::UserConfiguration::StereoMode::CrossEye;
+        case banjo::StereoMode::SideBySideFull:    return RT64::UserConfiguration::StereoMode::SideBySideFull;
+        case banjo::StereoMode::RowInterlacedReversed: return RT64::UserConfiguration::StereoMode::RowInterlacedReversed;
         case banjo::StereoMode::Off:
         default:                                   return RT64::UserConfiguration::StereoMode::Off;
     }
@@ -206,7 +210,9 @@ static void push_stereo_config_to_renderer() {
         graphics_config.get_temp_option_value(banjo::configkeys::graphics::stereo_ghost_contrast)));
     uint32_t ghostBlackFloor = static_cast<uint32_t>(std::get<double>(
         graphics_config.get_temp_option_value(banjo::configkeys::graphics::stereo_ghost_black_floor)));
-    recompui::renderer::set_stereo_config(banjo_to_rt64_stereo(mode), separation, convergence, hudDepth, autoConv, comfortTarget, ghostContrast, ghostBlackFloor);
+    const uint32_t stereoGamma = static_cast<uint32_t>(std::clamp(std::lround(std::get<double>(
+        graphics_config.get_temp_option_value(banjo::configkeys::graphics::stereo_gamma)) * 100.0), 100L, 200L));
+    recompui::renderer::set_stereo_config(banjo_to_rt64_stereo(mode), separation, convergence, hudDepth, autoConv, comfortTarget, ghostContrast, ghostBlackFloor, stereoGamma);
 }
 
 static void add_graphics_options(recomp::config::Config &config) {
@@ -230,17 +236,20 @@ static void add_graphics_options(recomp::config::Config &config) {
     static EnumOptionVector stereo_mode_options = {
         {banjo::StereoMode::Off, "Off", "Off"},
         {banjo::StereoMode::SideBySide, "SideBySide", "SbS"},
+        {banjo::StereoMode::SideBySideFull, "SideBySideFull", "SbS (Full)"},
         {banjo::StereoMode::TopAndBottom, "TopAndBottom", "TaB"},
         {banjo::StereoMode::RowInterlaced, "RowInterlaced", "RowInt"},
+        {banjo::StereoMode::RowInterlacedReversed, "RowInterlacedReversed", "RowInt Rev."},
         {banjo::StereoMode::ColumnInterlaced, "ColumnInterlaced", "ColInt"},
         {banjo::StereoMode::Checkerboard, "Checkerboard", "Checker"},
         {banjo::StereoMode::Anaglyph, "Anaglyph", "Anaglyph"},
+        {banjo::StereoMode::CrossEye, "CrossEye", "Cross-eye"},
         {banjo::StereoMode::LeiaSR, "LeiaSR", "LeiaSR"},
     };
     config.add_enum_option(
         banjo::configkeys::graphics::stereo_mode,
         "Stereoscopic 3D",
-        "Renders the world from two viewpoints and packs them into a single frame for stereo-capable displays. The HUD and menus stay flat at the screen plane.<br /><br /><recomp-color primary>SbS</recomp-color> and <recomp-color primary>TaB</recomp-color> are intended for 3D TVs, SbS-capable VR injectors, and full-SbS AR glasses; each eye gets the full game view, cropped to a 16:9 slice on ultra-wide desktops. <recomp-color primary>RowInt</recomp-color> / <recomp-color primary>ColInt</recomp-color> / <recomp-color primary>Checker</recomp-color> alternate eyes per row, column, or checkerboard cell — for passive 3D displays and similar pixel-level stereo formats; works best at the display's native resolution. <recomp-color primary>Anaglyph</recomp-color> packs both eyes into a single image for red/cyan glasses. <recomp-color primary>LeiaSR</recomp-color> drives a Leia autostereoscopic display via lenticular weaving; requires the SR Platform service and the <recomp-color primary>D3D12</recomp-color> graphics API.<br /><br />Stereo rendering roughly doubles GPU cost.",
+        "Renders the world from two viewpoints and packs them into a single frame for stereo-capable displays. The HUD and menus stay flat at the screen plane.<br /><br /><recomp-color primary>SbS</recomp-color> and <recomp-color primary>TaB</recomp-color> are intended for 3D TVs, SbS-capable VR injectors, and full-SbS AR glasses; each eye gets the full game view, cropped to a 16:9 slice on ultra-wide desktops. <recomp-color primary>RowInt</recomp-color> / <recomp-color primary>ColInt</recomp-color> / <recomp-color primary>Checker</recomp-color> alternate eyes per row, column, or checkerboard cell — for passive 3D displays and similar pixel-level stereo formats; works best at the display's native resolution. <recomp-color primary>SbS (Full)</recomp-color> gives each eye a whole half of the window at its own shape instead of squeezing it: for a 32:9 window (3840x1080, two 16:9 eyes) or a VR viewer set to full SbS. Menus are laid out at half the window's width in each half. <recomp-color primary>RowInt Rev.</recomp-color> is RowInt with the eyes swapped, for a passive display or glasses that show the depth inside out. <recomp-color primary>Cross-eye</recomp-color> is side by side with the eyes swapped, for free viewing by crossing your eyes (X-view). <recomp-color primary>Anaglyph</recomp-color> packs both eyes into a single image for red/cyan glasses. <recomp-color primary>LeiaSR</recomp-color> drives a Leia autostereoscopic display via lenticular weaving; requires the SR Platform service and the <recomp-color primary>D3D12</recomp-color> graphics API.<br /><br />Stereo rendering roughly doubles GPU cost.",
         stereo_mode_options,
         banjo::StereoMode::Off
     );
@@ -286,6 +295,17 @@ static void add_graphics_options(recomp::config::Config &config) {
         "Ghost Reduction: Black Floor",
         "Raises the black level, leaving white alone. Displays that cancel crosstalk themselves (Leia autostereoscopic panels in particular) subtract part of the opposite eye, which drives dark pixels below zero where they clip — and the clipped part is what you still see as a ghost. Lifting the floor gives that subtraction room to work. Costs black level rather than contrast, and only helps on displays that actually cancel. <recomp-color primary>0</recomp-color> is off; try <recomp-color primary>2</recomp-color>–<recomp-color primary>5</recomp-color>, blacks go grey fast above that.",
         0, 20, 1, 0, false, 0
+    );
+    config.add_number_option(
+        banjo::configkeys::graphics::stereo_gamma,
+        "3D Gamma",
+        "Brightens the picture to make up for the light 3D glasses take away. <recomp-color primary>1.00</recomp-color> is off; around <recomp-color primary>1.20</recomp-color> to <recomp-color primary>1.30</recomp-color> suits most passive displays. Black and white stay as they are.",
+        1.0, 2.0, 0.05, 2, false, 1.0
+    );
+    config.add_option_hidden_dependency(
+        banjo::configkeys::graphics::stereo_gamma,
+        banjo::configkeys::graphics::stereo_mode,
+        banjo::StereoMode::Off
     );
     config.add_option_hidden_dependency(
         banjo::configkeys::graphics::stereo_separation,
@@ -355,6 +375,7 @@ static void add_graphics_options(recomp::config::Config &config) {
     config.add_option_change_callback(banjo::configkeys::graphics::stereo_comfort_target, stereo_change_callback);
     config.add_option_change_callback(banjo::configkeys::graphics::stereo_ghost_contrast, stereo_change_callback);
     config.add_option_change_callback(banjo::configkeys::graphics::stereo_ghost_black_floor, stereo_change_callback);
+    config.add_option_change_callback(banjo::configkeys::graphics::stereo_gamma, stereo_change_callback);
 
     // LeiaSR weaving only works on the D3D12 backend (the weaver SDK is DX12-
     // only). Disable the LeiaSR entry in the stereo-mode dropdown whenever
@@ -480,6 +501,84 @@ uint32_t banjo::get_stereo_ghost_contrast() {
 
 uint32_t banjo::get_stereo_ghost_black_floor() {
     return get_graphics_config_number_value(banjo::configkeys::graphics::stereo_ghost_black_floor);
+}
+
+uint32_t banjo::get_stereo_gamma() {
+    const double gamma = std::get<double>(recompui::config::get_graphics_config().get_option_value(banjo::configkeys::graphics::stereo_gamma));
+    return static_cast<uint32_t>(std::clamp(std::lround(gamma * 100.0), 100L, 200L));
+}
+
+// Ctrl + arrows slide the separation (left, right) and the convergence (up, down), Ctrl + Page Up and Page Down the HUD
+// depth, and Alt in place of Ctrl takes steps five times as big, so a display can be tuned without the settings. The
+// values go through the options themselves, so the settings show them and the change callback sends them to the
+// renderer. A held combination repeats after a short delay. Called once a frame (main.cpp, update_gfx).
+void banjo::poll_stereo_hotkeys() {
+    const Uint8 *keys = SDL_GetKeyboardState(nullptr);
+    if (keys == nullptr) {
+        return;
+    }
+
+    const bool ctrl = (keys[SDL_SCANCODE_LCTRL] != 0) || (keys[SDL_SCANCODE_RCTRL] != 0);
+    const bool alt = (keys[SDL_SCANCODE_LALT] != 0) || (keys[SDL_SCANCODE_RALT] != 0);
+    constexpr int key_count = 6;
+    const bool down[key_count] = {
+        keys[SDL_SCANCODE_LEFT] != 0,
+        keys[SDL_SCANCODE_RIGHT] != 0,
+        keys[SDL_SCANCODE_UP] != 0,
+        keys[SDL_SCANCODE_DOWN] != 0,
+        keys[SDL_SCANCODE_PAGEUP] != 0,
+        keys[SDL_SCANCODE_PAGEDOWN] != 0
+    };
+
+    static bool prev_down[key_count] = {};
+    static Uint32 next_repeat[key_count] = {};
+
+    const Uint32 now = SDL_GetTicks();
+    bool apply[key_count] = {};
+    bool any = false;
+    for (int i = 0; i < key_count; i++) {
+        // The subtraction wraps, so this also holds across SDL_GetTicks' rollover.
+        if (down[i] && (ctrl || alt) && (!prev_down[i] || (int32_t(now - next_repeat[i]) >= 0))) {
+            next_repeat[i] = now + (prev_down[i] ? 80 : 400);
+            apply[i] = true;
+            any = true;
+        }
+        prev_down[i] = down[i];
+    }
+    if (!any) {
+        return;
+    }
+
+    auto &config = recompui::config::get_graphics_config();
+    const auto mode = static_cast<banjo::StereoMode>(std::get<uint32_t>(config.get_temp_option_value(banjo::configkeys::graphics::stereo_mode)));
+    if (mode == banjo::StereoMode::Off) {
+        return;
+    }
+
+    // The HUD depth runs 0..100 here with 50 on the screen plane, so a step of 2 is 2% of the way to either end.
+    const double separation_step = alt ? 5.0 : 1.0;
+    const double convergence_step = alt ? 2.5 : 0.5;
+    const double hud_depth_step = alt ? 10.0 : 2.0;
+    double separation = std::get<double>(config.get_temp_option_value(banjo::configkeys::graphics::stereo_separation));
+    double convergence = std::get<double>(config.get_temp_option_value(banjo::configkeys::graphics::stereo_convergence));
+    double hud_depth = std::get<double>(config.get_temp_option_value(banjo::configkeys::graphics::stereo_hud_depth));
+    separation += (apply[1] ? separation_step : 0.0) - (apply[0] ? separation_step : 0.0);
+    convergence += (apply[2] ? convergence_step : 0.0) - (apply[3] ? convergence_step : 0.0);
+    hud_depth += (apply[4] ? hud_depth_step : 0.0) - (apply[5] ? hud_depth_step : 0.0);
+    separation = std::clamp(separation, 0.0, 50.0);
+    convergence = std::clamp(convergence, 0.1, 50.0);
+    hud_depth = std::clamp(hud_depth, 0.0, 100.0);
+
+    const std::pair<const std::string *, double> changes[] = {
+        {&banjo::configkeys::graphics::stereo_separation, separation},
+        {&banjo::configkeys::graphics::stereo_convergence, convergence},
+        {&banjo::configkeys::graphics::stereo_hud_depth, hud_depth}
+    };
+    for (const auto &change : changes) {
+        config.set_option_value(*change.first, change.second);
+        config.apply_option_value(*change.first);
+    }
+    push_stereo_config_to_renderer();
 }
 
 int32_t banjo::get_stereo_comfort_target() {

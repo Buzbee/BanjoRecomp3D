@@ -111,7 +111,23 @@ void calculate_2d_from_keyframes(const std::vector<Keyframe2D> &kf, AnimationDat
     }
 }
 
-AnimatedSvg create_animated_svg(recompui::ContextId context, recompui::Element *parent, const std::string &svg_path, float width, float height) {
+// Depth of the launcher's layers in stereoscopic 3D, in dp: positive is toward the viewer, negative behind the screen,
+// and 0 is the screen plane. RT64 draws the UI once per eye and shifts each layer sideways by its depth, scaled by the
+// Stereo Separation, so the clouds sit far back and the logo floats in front of everything. It does nothing with
+// stereo off. The values keep the whole scene within what the default separation shows comfortably.
+namespace launcher_depth {
+    constexpr float clouds[] = { -90.0f, -60.0f, -110.0f, -70.0f };
+    constexpr float jiggy_hole = -40.0f;
+    constexpr float jiggy_color = -25.0f;
+    constexpr float jiggy_shine = -20.0f;
+    constexpr float kazooie = 60.0f;
+    constexpr float banjo = 75.0f;
+    constexpr float logo = 110.0f;
+    // The game options float just in front of the artwork they sit over.
+    constexpr float options = 24.0f;
+}
+
+AnimatedSvg create_animated_svg(recompui::ContextId context, recompui::Element *parent, const std::string &svg_path, float width, float height, float depth = 0.0f) {
     AnimatedSvg animated_svg;
     animated_svg.width = width;
     animated_svg.height = height;
@@ -119,6 +135,9 @@ AnimatedSvg create_animated_svg(recompui::ContextId context, recompui::Element *
     animated_svg.svg->set_position(recompui::Position::Absolute);
     animated_svg.svg->set_width(width, recompui::Unit::Dp);
     animated_svg.svg->set_height(height, recompui::Unit::Dp);
+    if (depth != 0.0f) {
+        animated_svg.svg->set_translate_z(depth, recompui::Unit::Dp);
+    }
     return animated_svg;
 }
 
@@ -181,6 +200,9 @@ void banjo::launcher_animation_setup(recompui::LauncherMenu *menu) {
     launcher_context.wrapper->set_height(100, recompui::Unit::Percent);
     launcher_context.wrapper->set_top(0);
 
+    // The options float in front of the artwork (see launcher_depth).
+    menu->get_game_options_menu()->set_translate_z(launcher_depth::options, recompui::Unit::Dp);
+
     // Disable and hide the options.
     for (auto option : menu->get_game_options_menu()->get_options()) {
         option->set_font_family("Suplexmentary Comic NC");
@@ -193,18 +215,18 @@ void banjo::launcher_animation_setup(recompui::LauncherMenu *menu) {
     }
 
     // The creation order of these is important.
-    launcher_context.jiggy_color_svg = create_animated_svg(context, launcher_context.wrapper, "JiggyColor.svg", 1054.0f, 1044.0f);
-    launcher_context.jiggy_shine_svg = create_animated_svg(context, launcher_context.wrapper, "JiggyShine.svg", 219.0f, 1080.0f);
-    launcher_context.jiggy_hole_svg = create_animated_svg(context, launcher_context.wrapper, "JiggyHole.svg", 2180.0f, 2160.0f);
-    launcher_context.banjo_svg = create_animated_svg(context, launcher_context.wrapper, "Banjo.svg", 649.0f, 622.0f);
-    launcher_context.kazooie_svg = create_animated_svg(context, launcher_context.wrapper, "Kazooie.svg", 626.0f, 774.0f);
+    launcher_context.jiggy_color_svg = create_animated_svg(context, launcher_context.wrapper, "JiggyColor.svg", 1054.0f, 1044.0f, launcher_depth::jiggy_color);
+    launcher_context.jiggy_shine_svg = create_animated_svg(context, launcher_context.wrapper, "JiggyShine.svg", 219.0f, 1080.0f, launcher_depth::jiggy_shine);
+    launcher_context.jiggy_hole_svg = create_animated_svg(context, launcher_context.wrapper, "JiggyHole.svg", 2180.0f, 2160.0f, launcher_depth::jiggy_hole);
+    launcher_context.banjo_svg = create_animated_svg(context, launcher_context.wrapper, "Banjo.svg", 649.0f, 622.0f, launcher_depth::banjo);
+    launcher_context.kazooie_svg = create_animated_svg(context, launcher_context.wrapper, "Kazooie.svg", 626.0f, 774.0f, launcher_depth::kazooie);
 
-    launcher_context.cloud_svgs[0] = create_animated_svg(context, background_container, "Cloud1.svg", 461.0f, 154.0f);
-    launcher_context.cloud_svgs[1] = create_animated_svg(context, background_container, "Cloud2.svg", 461.0f, 167.0f);
-    launcher_context.cloud_svgs[2] = create_animated_svg(context, background_container, "Cloud3.svg", 295.0f, 167.0f);
-    launcher_context.cloud_svgs[3] = create_animated_svg(context, background_container, "Cloud1.svg", 461.0f, 154.0f);
+    launcher_context.cloud_svgs[0] = create_animated_svg(context, background_container, "Cloud1.svg", 461.0f, 154.0f, launcher_depth::clouds[0]);
+    launcher_context.cloud_svgs[1] = create_animated_svg(context, background_container, "Cloud2.svg", 461.0f, 167.0f, launcher_depth::clouds[1]);
+    launcher_context.cloud_svgs[2] = create_animated_svg(context, background_container, "Cloud3.svg", 295.0f, 167.0f, launcher_depth::clouds[2]);
+    launcher_context.cloud_svgs[3] = create_animated_svg(context, background_container, "Cloud1.svg", 461.0f, 154.0f, launcher_depth::clouds[3]);
 
-    launcher_context.logo_svg = create_animated_svg(context, background_container, "Logo.svg", 6187.0f * 0.125f, 2625.0f * 0.125f);
+    launcher_context.logo_svg = create_animated_svg(context, background_container, "Logo.svg", 6187.0f * 0.125f, 2625.0f * 0.125f, launcher_depth::logo);
 
     // Animate the jiggy hole.
     launcher_context.jiggy_hole_svg.position_keyframes = {
