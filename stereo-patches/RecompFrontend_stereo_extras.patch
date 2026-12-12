@@ -137,6 +137,34 @@ index 277a421..09180f5 100644
      }
  }
  
+diff --git a/recompui/src/config/ui_config_option.cpp b/recompui/src/config/ui_config_option.cpp
+index 86428c9..82416dc 100644
+--- a/recompui/src/config/ui_config_option.cpp
++++ b/recompui/src/config/ui_config_option.cpp
+@@ -121,6 +121,8 @@ ConfigOptionEnum::ConfigOptionEnum(
+     name_label->set_margin_bottom(4.0f);
+ 
+     radio = context.create_element<Radio>(wrapper);
++    // Let the choices wrap onto further lines inside the row rather than overflow it (the 3D modes are eleven).
++    radio->set_max_width(100.0f, Unit::Percent);
+     radio->set_focus_callback([this](bool active) {
+         if (active) {
+             this->on_hover(this->option_id);
+diff --git a/recompui/src/elements/ui_radio.cpp b/recompui/src/elements/ui_radio.cpp
+index 7e5c18d..e705b52 100644
+--- a/recompui/src/elements/ui_radio.cpp
++++ b/recompui/src/elements/ui_radio.cpp
+@@ -128,6 +128,10 @@ namespace recompui {
+ 
+     Radio::Radio(ResourceId rid, Element *parent) : Container(rid, parent, FlexDirection::Row, JustifyContent::FlexStart, Events(EventType::Focus, EventType::Update, EventType::Enable)) {
+         set_gap(24.0f);
++        // A long list of choices (the 3D modes) wraps onto further lines instead of running past the edge and
++        // overlapping, with no extra gap between lines: each choice already carries its own padding.
++        set_flex_wrap(FlexWrap::Wrap);
++        set_row_gap(0.0f);
+         set_align_items(AlignItems::FlexStart);
+         // enable_focus();
+         set_as_navigation_container(NavigationType::Horizontal);
 diff --git a/recompui/src/elements/ui_style.cpp b/recompui/src/elements/ui_style.cpp
 index 99c8e61..f3c9fa5 100644
 --- a/recompui/src/elements/ui_style.cpp

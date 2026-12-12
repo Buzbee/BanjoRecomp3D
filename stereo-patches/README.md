@@ -26,3 +26,5 @@ the commit this repository pins.
     was drawn in mono whatever the 3D mode.
 
 To change one: apply it, edit, and write it again with `git diff` in the submodule.
+  * a choice list wraps onto further lines (`Radio` is `flex-wrap: wrap`, held to the row's width in the config page): the
+    3D mode list now has eleven choices and ran past the edge, overlapping its labels.
