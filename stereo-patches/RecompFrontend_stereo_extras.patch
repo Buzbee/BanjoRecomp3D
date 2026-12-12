@@ -168,7 +168,7 @@ index 3fe8e04..445c545 100644
          virtual void set_nav_none(NavDirection dir);
          virtual void set_nav(NavDirection dir, Element* element);
 diff --git a/recompui/src/renderer/rt64_render_context.cpp b/recompui/src/renderer/rt64_render_context.cpp
-index 979fed2..ca4fe8f 100644
+index 979fed2..6fd9bd2 100644
 --- a/recompui/src/renderer/rt64_render_context.cpp
 +++ b/recompui/src/renderer/rt64_render_context.cpp
 @@ -65,6 +65,7 @@ static std::atomic<uint64_t> stereo_config_packed{0};
@@ -187,7 +187,19 @@ index 979fed2..ca4fe8f 100644
      app->userConfig.stereoAutoConvergence = autoConvergence ? 1u : 0u;
      app->userConfig.stereoConvergenceManual = convergence;
      // The packed slot is 8 unsigned bits and the comfort target is signed, so it
-@@ -597,7 +599,7 @@ bool renderer::RT64HighPrecisionFBEnabled() {
+@@ -448,6 +450,11 @@ void renderer::RT64Context::send_dummy_workload(uint32_t fb_address) {
+ 
+ void renderer::RT64Context::update_screen() {
+     check_refresh_rate_changes();
++    // Before the game starts (the launcher) no display list is ever sent, so send_dl never gets to hand the
++    // stereo settings to RT64 and the launcher would be drawn in mono. This runs on every screen update, in the
++    // launcher and in the game alike, on the same thread as send_dl, and does nothing while the settings are
++    // unchanged.
++    apply_pending_stereo_config(app.get());
+     app->updateScreen();
+ }
+ 
+@@ -597,7 +604,7 @@ bool renderer::RT64HighPrecisionFBEnabled() {
      return high_precision_fb_enabled;
  }
  
@@ -196,7 +208,7 @@ index 979fed2..ca4fe8f 100644
      separation = std::clamp<uint32_t>(separation, 0, 50);
      // Tenths of a convergence slider unit: 1 = 0.1, 500 = 50.
      convergence = std::clamp<uint32_t>(convergence, 1, 500);
-@@ -606,9 +608,10 @@ void renderer::set_stereo_config(RT64::UserConfiguration::StereoMode mode, uint3
+@@ -606,9 +613,10 @@ void renderer::set_stereo_config(RT64::UserConfiguration::StereoMode mode, uint3
      comfortTargetBiased = std::clamp<uint32_t>(comfortTargetBiased, 0, 110);
      ghostContrast = std::clamp<uint32_t>(ghostContrast, 0, 100);
      ghostBlackFloor = std::clamp<uint32_t>(ghostBlackFloor, 0, 100);

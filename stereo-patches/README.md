@@ -21,5 +21,8 @@ the commit this repository pins.
   * the right eye's draw (`draw_hook_right_eye`): the frame the left draw updated, rendered again with the shift;
   * the mouse mapped back from the half it is in, for the halved layouts;
   * the 3D gamma carried to RT64 (`set_stereo_config`'s last argument, default 100 = off).
+  * the stereo settings handed to RT64 on every screen update (`RT64Context::update_screen`), not only when the game
+    sends a display list. Before the game starts (the launcher) no display list is sent, so without this the launcher
+    was drawn in mono whatever the 3D mode.
 
 To change one: apply it, edit, and write it again with `git diff` in the submodule.
