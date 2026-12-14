@@ -4,6 +4,7 @@
 #include "recompui/renderer.h"
 #include "recompinput/recompinput.h"
 #include "banjo_sound.h"
+#include "banjo_monitor.h"
 #include "banjo_support.h"
 #include "ultramodern/config.hpp"
 #include "librecomp/files.hpp"
@@ -604,6 +605,7 @@ void banjo::init_config() {
 
     auto &graphics_config = recompui::config::create_graphics_tab();
     add_graphics_options(graphics_config);
+    banjo::monitor::add_graphics_options(graphics_config);
 
     set_control_defaults();
     set_control_descriptions();
