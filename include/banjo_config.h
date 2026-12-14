@@ -95,6 +95,7 @@ namespace banjo {
         Original,
         Clamp16x9,
         Full,
+        Clamp16x10,
         OptionCount
     };
 

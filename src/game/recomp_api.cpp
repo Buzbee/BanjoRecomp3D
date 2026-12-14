@@ -115,6 +115,9 @@ extern "C" void recomp_get_cutscene_aspect_ratio(uint8_t *rdram, recomp_context 
         default:
             _return(ctx, 16.0f / 9.0f);
             return;
+        case banjo::CutsceneAspectRatioMode::Clamp16x10:
+            _return(ctx, 16.0f / 10.0f);
+            return;
         case banjo::CutsceneAspectRatioMode::Full:
             _return(ctx, std::max(static_cast<float>(width) / height, original));
             return;
