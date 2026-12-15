@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 
 #include "recomp.h"
@@ -97,8 +98,23 @@ extern "C" void recomp_get_target_aspect_ratio(uint8_t* rdram, recomp_context* c
             _return(ctx, original);
             return;
         case ultramodern::renderer::AspectRatio::Expand:
-            _return(ctx, std::max(static_cast<float>(width) / height, original));
+        {
+            // With stereoscopic 3D, RT64 draws each eye at its own shape (half the window's with SbS (Full), at most
+            // 16:9 with the other modes), and the game has to ask for that, not the window's.
+            float aspect = static_cast<float>(width) / height;
+            switch (banjo::get_stereo_mode()) {
+                case banjo::StereoMode::Off:
+                    break;
+                case banjo::StereoMode::SideBySideFull:
+                    aspect *= 0.5f;
+                    break;
+                default:
+                    aspect = std::min(aspect, 16.0f / 9.0f);
+                    break;
+            }
+            _return(ctx, std::max(aspect, original));
             return;
+        }
     }
 }
 
