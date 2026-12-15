@@ -221,6 +221,7 @@ static void add_graphics_options(recomp::config::Config &config) {
     static EnumOptionVector cutscene_aspect_ratio_mode_options = {
         {banjo::CutsceneAspectRatioMode::Original, "Original", "Original"},
         {banjo::CutsceneAspectRatioMode::Clamp16x9, "Clamp16x9", "16:9"},
+        {banjo::CutsceneAspectRatioMode::Clamp16x10, "Clamp16x10", "16:10"},
         {banjo::CutsceneAspectRatioMode::Full, "Expand", "Expand"},
     };
     config.add_enum_option(
@@ -229,7 +230,7 @@ static void add_graphics_options(recomp::config::Config &config) {
         "Sets the aspect ratio limit for cutscenes. Cutscenes have been adjusted to work in <recomp-color primary>16:9</recomp-color>, which is the default option. Wider aspect ratios may show details that weren't meant to be on-screen."
         "<br />"
         "<br />"
-        "<recomp-color primary>Note: Stereoscopic 3D requires 16:9.</recomp-color>",
+        "<recomp-color primary>Note: With stereoscopic 3D, cutscenes are drawn for each eye's shape: use 16:9, 16:10 (for 1920x1200 eyes) or Expand.</recomp-color>",
         cutscene_aspect_ratio_mode_options,
         banjo::CutsceneAspectRatioMode::Clamp16x9
     );
