@@ -38,6 +38,7 @@
 #include "recompinput/profiles.h"
 #include "banjo_config.h"
 #include "banjo_sound.h"
+#include "banjo_monitor.h"
 #include "banjo_support.h"
 #include "banjo_game.h"
 #include "banjo_launcher.h"
@@ -200,6 +201,7 @@ ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::
 void update_gfx(void*) {
     recompinput::handle_events();
     banjo::poll_stereo_hotkeys();
+    banjo::monitor::poll(window);
 }
 
 static SDL_AudioCVT audio_convert;
