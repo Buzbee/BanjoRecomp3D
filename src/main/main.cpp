@@ -39,6 +39,8 @@
 #include "banjo_config.h"
 #include "banjo_sound.h"
 #include "banjo_monitor.h"
+#include "banjo_save_states.h"
+#include "banjo_notices.h"
 #include "banjo_support.h"
 #include "banjo_game.h"
 #include "banjo_launcher.h"
@@ -202,6 +204,8 @@ void update_gfx(void*) {
     recompinput::handle_events();
     banjo::poll_stereo_hotkeys();
     banjo::monitor::poll(window);
+    banjo::save_states::poll();
+    banjo::notices::update();
 }
 
 static SDL_AudioCVT audio_convert;
@@ -822,6 +826,7 @@ int main(int argc, char** argv) {
     };
 
     recomp::start(cfg);
+    banjo::save_states::wait_for_writes();
 
     NFD_Quit();
 

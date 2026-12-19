@@ -28,3 +28,17 @@ the commit this repository pins.
 To change one: apply it, edit, and write it again with `git diff` in the submodule.
   * a choice list wraps onto further lines (`Radio` is `flex-wrap: wrap`, held to the row's width in the config page): the
     3D mode list now has eleven choices and ran past the edge, overlapping its labels.
+
+## N64ModernRuntime_save_states.patch
+
+The runtime's save-state module (ultramodern/save_states.hpp and librecomp/save_states.hpp) and the clock, timer and
+event hooks it needs, applied to the pinned N64ModernRuntime by CMakeLists.txt. The Graphics tab's Save States option
+(src/game/save_states.cpp) uses it: F5 saves to the current slot, F7 loads it and F6 picks the next slot (1 to 9); on a
+gamepad, both triggers save, both bumpers load, and Back with the D-pad right picks the next slot.
+
+## RecompFrontend_save_state_hotkeys.patch
+
+A Hotkeys section on the Controls tab (`GameInput::SAVE_STATE`, `LOAD_STATE`, `NEXT_STATE_SLOT`, listed apart from the
+N64's, with their descriptions and defaults: F5, F7 and F6 on the keyboard, and on a controller both triggers, both
+bumpers, and the left stick's click with the D-pad right). The two controller slots of an action are one two-button
+combo; src/game/save_states.cpp reads them, with the three combo options of the Graphics tab (Together, or Hold First).
