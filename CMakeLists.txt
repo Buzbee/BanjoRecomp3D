@@ -76,6 +76,8 @@ function(apply_stereo_patch repo_dir patch_file)
 endfunction()
 apply_stereo_patch(${CMAKE_SOURCE_DIR}/lib/rt64 ${CMAKE_SOURCE_DIR}/stereo-patches/rt64_stereo_extras.patch)
 apply_stereo_patch(${CMAKE_SOURCE_DIR}/lib/RecompFrontend ${CMAKE_SOURCE_DIR}/stereo-patches/RecompFrontend_stereo_extras.patch)
+# The Controls tab's Hotkeys section: the save state actions, rebindable (src/game/save_states.cpp reads them).
+apply_stereo_patch(${CMAKE_SOURCE_DIR}/lib/RecompFrontend ${CMAKE_SOURCE_DIR}/stereo-patches/RecompFrontend_save_state_hotkeys.patch)
 # Save states (F5, F6, F7) need the runtime's own save-state module, which upstream N64ModernRuntime does not have.
 apply_stereo_patch(${CMAKE_SOURCE_DIR}/lib/N64ModernRuntime ${CMAKE_SOURCE_DIR}/stereo-patches/N64ModernRuntime_save_states.patch)
 # ...and the code sections the game has loaded, which the runtime keeps outside the game's memory.

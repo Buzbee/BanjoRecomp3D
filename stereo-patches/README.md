@@ -35,3 +35,10 @@ The runtime's save-state module (ultramodern/save_states.hpp and librecomp/save_
 event hooks it needs, applied to the pinned N64ModernRuntime by CMakeLists.txt. The Graphics tab's Save States option
 (src/game/save_states.cpp) uses it: F5 saves to the current slot, F7 loads it and F6 picks the next slot (1 to 9); on a
 gamepad, both triggers save, both bumpers load, and Back with the D-pad right picks the next slot.
+
+## RecompFrontend_save_state_hotkeys.patch
+
+A Hotkeys section on the Controls tab (`GameInput::SAVE_STATE`, `LOAD_STATE`, `NEXT_STATE_SLOT`, listed apart from the
+N64's, with their descriptions and defaults: F5, F7 and F6 on the keyboard, and on a controller both triggers, both
+bumpers, and the left stick's click with the D-pad right). The two controller slots of an action are one two-button
+combo; src/game/save_states.cpp reads them, with the three combo options of the Graphics tab (Together, or Hold First).
