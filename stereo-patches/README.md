@@ -28,3 +28,10 @@ the commit this repository pins.
 To change one: apply it, edit, and write it again with `git diff` in the submodule.
   * a choice list wraps onto further lines (`Radio` is `flex-wrap: wrap`, held to the row's width in the config page): the
     3D mode list now has eleven choices and ran past the edge, overlapping its labels.
+
+## N64ModernRuntime_save_states.patch
+
+The runtime's save-state module (ultramodern/save_states.hpp and librecomp/save_states.hpp) and the clock, timer and
+event hooks it needs, applied to the pinned N64ModernRuntime by CMakeLists.txt. The Graphics tab's Save States option
+(src/game/save_states.cpp) uses it: F5 saves to the current slot, F7 loads it and F6 picks the next slot (1 to 9); on a
+gamepad, both triggers save, both bumpers load, and Back with the D-pad right picks the next slot.

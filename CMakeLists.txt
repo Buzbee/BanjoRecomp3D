@@ -76,6 +76,8 @@ function(apply_stereo_patch repo_dir patch_file)
 endfunction()
 apply_stereo_patch(${CMAKE_SOURCE_DIR}/lib/rt64 ${CMAKE_SOURCE_DIR}/stereo-patches/rt64_stereo_extras.patch)
 apply_stereo_patch(${CMAKE_SOURCE_DIR}/lib/RecompFrontend ${CMAKE_SOURCE_DIR}/stereo-patches/RecompFrontend_stereo_extras.patch)
+# Save states (F5, F6, F7) need the runtime's own save-state module, which upstream N64ModernRuntime does not have.
+apply_stereo_patch(${CMAKE_SOURCE_DIR}/lib/N64ModernRuntime ${CMAKE_SOURCE_DIR}/stereo-patches/N64ModernRuntime_save_states.patch)
 
 # LeiaSR SDK — Windows-only, used by rt64's DX12 path for stereo weaving.
 # Vendored through the bo3b/SR-lib submodule, whose CMakeLists locates the
@@ -203,6 +205,8 @@ set (SOURCES
     ${CMAKE_SOURCE_DIR}/src/game/config.cpp
     ${CMAKE_SOURCE_DIR}/src/game/debug.cpp
     ${CMAKE_SOURCE_DIR}/src/game/monitor.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/save_states.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/notices.cpp
     ${CMAKE_SOURCE_DIR}/src/game/recomp_api.cpp
     ${CMAKE_SOURCE_DIR}/src/game/recomp_extension_api.cpp
     ${CMAKE_SOURCE_DIR}/src/game/recomp_data_api.cpp
