@@ -64,6 +64,9 @@ Play at any framerate you want thanks to functionality provided by RT64! Game ob
 #### Widescreen and Ultrawide Support
 Any aspect ratio is supported, with all effects modded to work correctly in widescreen. The HUD can also be positioned at 16:9 when using ultrawide aspect ratios if preferred. Game models have been extended where necessary to ensure cutscenes work correctly in 16:9 aspect ratio. Cutscenes can also be optionally pillarboxed to 16:9 or the game's original aspect ratio to hide any details that weren't meant to be visible.
 
+#### GLideN64 Texture Packs (.htc, .hts)
+Put a GLideN64 texture cache or storage (`.htc` or `.hts`) in the mods folder, or install it from the Mods menu. When the launcher opens (and when the Mods menu rescans), a prompt offers to convert it into a texture pack: optionally upscaled 2x or 4x (bicubic), as a texture pack folder or an `.rtz` file. A converted pack uses Rice texture names, and RT64 works out each texture's Rice hash as the game loads it, so the pack needs no dumped database. `tools/texture_packs/` converts the same packs from the command line.
+
 #### Mod Support
 Install community made mods and texture packs! Mods can change any part of the game, including adding completely new features and content. You can install mods by simply dragging the mod files onto the game window before starting the game or by clicking the **Install Mods** button in the mod menu. Mods can be toggled in the mod menu, and some mods can be configured there as well.
 

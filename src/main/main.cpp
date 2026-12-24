@@ -44,6 +44,7 @@
 #include "banjo_support.h"
 #include "banjo_game.h"
 #include "banjo_launcher.h"
+#include "gliden64_packs.hpp"
 #include "recomp_data.h"
 #include "ovl_patches.hpp"
 #include "theme.h"
@@ -206,6 +207,7 @@ void update_gfx(void*) {
     banjo::monitor::poll(window);
     banjo::save_states::poll();
     banjo::notices::update();
+    banjo::texture_packs::update_unpacking();
 }
 
 static SDL_AudioCVT audio_convert;
@@ -618,6 +620,9 @@ void on_launcher_init(recompui::LauncherMenu *menu) {
     menu->remove_default_title();
 
     banjo::launcher_animation_setup(menu);
+
+    // Offer to convert any GLideN64 texture pack (.htc / .hts) in the mods folder.
+    banjo::texture_packs::unpack_gliden64_packs();
 }
 
 #define REGISTER_FUNC(name) recomp::overlays::register_base_export(#name, name)
@@ -809,6 +814,9 @@ int main(int argc, char** argv) {
 
     // Register the .rtz texture pack file format with the previous content type as its only allowed content type.
     recomp::mods::register_mod_container_type("rtz", std::vector{ texture_pack_content_type_id }, false);
+
+    // The Mods menu installs .htc and .hts files too, and the unpacking turns them into texture packs.
+    banjo::texture_packs::register_file_extensions();
 
     recomp::Configuration cfg{
         .argc = argc,
